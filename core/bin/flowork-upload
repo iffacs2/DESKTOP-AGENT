@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # 👑 FLOWORK OS — SOVEREIGN TARGETED REPOSITORY UPLOADER & DELTA OTA SYNCHRONIZER
-# Target: https://github.com/pujikhikmah1-collab/DESKTOP-AGENT.git
+# Target: https://github.com/iffacs2/DESKTOP-AGENT.git
 # ==============================================================================
 # FITUR UTAMA & JAMINAN ARSITEKTUR:
 # 1. TARGETED DELTA SYNC: Hanya memindai dan menyalin berkas yang benar-benar
@@ -34,8 +34,8 @@ echo -e "${BOLD}${CYAN}=========================================================
 
 # Paths resolution
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_URL="https://github.com/pujikhikmah1-collab/DESKTOP-AGENT.git"
-REPO_API="https://api.github.com/repos/pujikhikmah1-collab/DESKTOP-AGENT"
+REPO_URL="https://github.com/iffacs2/DESKTOP-AGENT.git"
+REPO_API="https://api.github.com/repos/iffacs2/DESKTOP-AGENT"
 FLOWORK_ROOT="/opt/floworkos"
 
 if [ -f "${SCRIPT_DIR}/token" ]; then

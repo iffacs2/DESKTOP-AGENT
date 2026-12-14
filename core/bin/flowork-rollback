@@ -22,8 +22,9 @@ log_warn() { echo -e "  ${AMBER}⚠${RESET}  $1"; }
 log_fail() { echo -e "  ${RED}✗${RESET}  $1" >&2; }
 
 # --- Repositories & Paths ---
-REPO_URL="https://github.com/pujikhikmah1-collab/DESKTOP-AGENT.git"
-API_RELEASES="https://api.github.com/repos/pujikhikmah1-collab/DESKTOP-AGENT/releases"
+REPO_SLUG="iffacs2/DESKTOP-AGENT"
+REPO_URL="https://github.com/${REPO_SLUG}.git"
+API_RELEASES="https://api.github.com/repos/${REPO_SLUG}/releases"
 FLOWORK_ROOT="/opt/floworkos"
 
 # Auto-detect staging directory
@@ -114,16 +115,26 @@ if [ ! -d "${REPO_DIR}/.git" ]; then
     git clone --quiet "${REPO_URL}" "${REPO_DIR}"
 fi
 
+if git -C "${REPO_DIR}" remote get-url origin >/dev/null 2>&1; then
+    git -C "${REPO_DIR}" remote set-url origin "${REPO_URL}"
+else
+    git -C "${REPO_DIR}" remote add origin "${REPO_URL}"
+fi
+
 # Fetch updates & tags
 log_info "Memeriksa rilis dan pembaruan tag dari GitHub upstream..."
-git -C "${REPO_DIR}" fetch origin main --tags --prune --force --quiet 2>/dev/null || true
+if ! git -C "${REPO_DIR}" fetch origin main --tags --prune --force --quiet; then
+    log_fail "Gagal mengambil rilis dari ${REPO_URL}; rollback dibatalkan."
+    exit 1
+fi
 
 # --- Resolver for Releases ---
 resolve_releases() {
-    python3 - "${REPO_DIR}" <<'PYEOF'
+    python3 - "${REPO_DIR}" "${REPO_SLUG}" <<'PYEOF'
 import urllib.request, json, re, subprocess, sys
 
 repo_dir = sys.argv[1]
+repo_slug = sys.argv[2]
 
 def parse_semver(s):
     m = re.search(r"v?(\d+)\.(\d+)\.(\d+)", s, re.IGNORECASE)
@@ -135,7 +146,7 @@ releases = []
 
 # Method 1: GitHub API
 try:
-    req = urllib.request.Request("https://api.github.com/repos/pujikhikmah1-collab/DESKTOP-AGENT/releases", headers={"User-Agent": "Flowork-Rollback"})
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo_slug}/releases", headers={"User-Agent": "Flowork-Rollback"})
     with urllib.request.urlopen(req, timeout=5) as r:
         raw_releases = json.loads(r.read().decode())
     for rel in raw_releases:

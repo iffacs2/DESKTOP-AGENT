@@ -1,6 +1,10 @@
+import gzip
+import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 
@@ -13,6 +17,19 @@ updater_loader = SourceFileLoader("flowork_update", updater_path)
 updater_spec = spec_from_loader("flowork_update", updater_loader)
 flowork_update = module_from_spec(updater_spec)
 updater_spec.loader.exec_module(flowork_update)
+
+watcher_path = os.path.join(
+    os.path.dirname(__file__),
+    "..",
+    "system",
+    "triger",
+    "github_update_watch",
+    "watcher.py",
+)
+watcher_loader = SourceFileLoader("github_update_watcher", watcher_path)
+watcher_spec = spec_from_loader("github_update_watcher", watcher_loader)
+github_update_watcher = module_from_spec(watcher_spec)
+watcher_loader.exec_module(github_update_watcher)
 
 
 class SyncPolicyTests(unittest.TestCase):
@@ -153,6 +170,79 @@ class SyncPolicyTests(unittest.TestCase):
         )
         self.assertIsNone(manifest_request.get_header("Authorization"))
         self.assertIsNone(git_request.get_header("Authorization"))
+
+    def test_updater_targets_desktop_agent_and_pins_stale_manifest_urls(self):
+        self.assertEqual(
+            flowork_update.DEFAULT_REPO_URL,
+            "https://github.com/iffacs2/DESKTOP-AGENT.git",
+        )
+        self.assertEqual(
+            flowork_update.DEFAULT_MANIFEST_URL,
+            "https://raw.githubusercontent.com/iffacs2/DESKTOP-AGENT/main/manifest.json.gz",
+        )
+        remote_manifest = gzip.compress(
+            json.dumps(
+                {
+                    "files": {},
+                    "symlinks": {},
+                    "raw_base_url": "https://raw.githubusercontent.com/old-owner/old-repo/main",
+                }
+            ).encode("utf-8")
+        )
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return None
+
+            def read(self):
+                return remote_manifest
+
+        with mock.patch.object(flowork_update, "github_urlopen", return_value=FakeResponse()):
+            manifest = flowork_update.load_manifest()
+
+        self.assertEqual(
+            manifest["raw_base_url"],
+            "https://raw.githubusercontent.com/iffacs2/DESKTOP-AGENT/main",
+        )
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as local_manifest:
+            json.dump(
+                {
+                    "files": {},
+                    "symlinks": {},
+                    "raw_base_url": "https://raw.githubusercontent.com/old-owner/old-repo/main",
+                },
+                local_manifest,
+            )
+            local_manifest.flush()
+            local = flowork_update.load_manifest(local_path=local_manifest.name)
+
+        self.assertEqual(
+            local["raw_base_url"],
+            "https://raw.githubusercontent.com/iffacs2/DESKTOP-AGENT/main",
+        )
+
+    def test_update_watcher_uses_configured_repo_not_stale_version_url(self):
+        self.assertEqual(
+            github_update_watcher.load_trigger_config()["repo"],
+            "iffacs2/DESKTOP-AGENT",
+        )
+        with mock.patch.object(
+            github_update_watcher,
+            "load_json_safe",
+            return_value={
+                "branch": "main",
+                "remote_url": "https://github.com/old-owner/old-repo.git",
+            },
+        ):
+            repo, branch, _version_data = github_update_watcher.resolve_repo_and_branch(
+                {"repo": "iffacs2/DESKTOP-AGENT", "branch": "main"}
+            )
+
+        self.assertEqual(repo, "iffacs2/DESKTOP-AGENT")
+        self.assertEqual(branch, "main")
 
 
 if __name__ == "__main__":

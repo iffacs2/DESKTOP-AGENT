@@ -7,7 +7,7 @@
   "interval_seconds": 300,
   "cooldown_seconds": 1800,
   "thresholds": {
-    "repo": "flowork-os/flowork-os",
+    "repo": "iffacs2/DESKTOP-AGENT",
     "branch": "main",
     "compare_files_limit": 25,
     "busy_retry_seconds": 30

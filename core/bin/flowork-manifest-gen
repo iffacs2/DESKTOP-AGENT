@@ -21,8 +21,8 @@ from flowork_sync_policy import (
     is_safe_symlink_target,
 )
 
-REPOSITORY_URL = "https://github.com/pujikhikmah1-collab/DESKTOP-AGENT.git"
-RAW_BASE_URL = "https://raw.githubusercontent.com/pujikhikmah1-collab/DESKTOP-AGENT/main"
+REPOSITORY_URL = "https://github.com/iffacs2/DESKTOP-AGENT.git"
+RAW_BASE_URL = "https://raw.githubusercontent.com/iffacs2/DESKTOP-AGENT/main"
 
 # Sovereign HUD Colors (JetBrains Mono & Matrix Green)
 BOLD = "\033[1m"

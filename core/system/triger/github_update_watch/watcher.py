@@ -27,6 +27,7 @@ CONFIG_FILE = os.path.join(TRIGGER_DIR, "trigger.json")
 PID_FILE = os.path.join(TRIGGER_DIR, ".pid")
 LAST_ALERT_FILE = os.path.join(TRIGGER_DIR, ".last_alert")
 STATE_FILE = os.path.join(TRIGGER_DIR, ".state.json")
+DEFAULT_REPO = "iffacs2/DESKTOP-AGENT"
 
 SIGNAL_FILE = "/tmp/flowork_active_trigger.json"
 VERSION_FILE = "/opt/floworkos/system/version.json"
@@ -90,7 +91,7 @@ def load_trigger_config() -> dict:
         "enabled": bool(cfg.get("enabled", True)),
         "interval_seconds": max(30, int(cfg.get("interval_seconds", 300))),
         "cooldown_seconds": max(60, int(cfg.get("cooldown_seconds", 1800))),
-        "repo": str(thresholds.get("repo") or "flowork-os/flowork-os"),
+        "repo": str(thresholds.get("repo") or DEFAULT_REPO),
         "branch": str(thresholds.get("branch") or "main"),
         "compare_files_limit": max(5, min(50, int(thresholds.get("compare_files_limit", 25)))),
         "busy_retry_seconds": max(10, min(120, int(thresholds.get("busy_retry_seconds", 30)))),
@@ -101,10 +102,6 @@ def resolve_repo_and_branch(cfg: dict) -> tuple[str, str, dict]:
     version_data = load_json_safe(VERSION_FILE, {}) or {}
     repo = cfg["repo"]
     branch = str(version_data.get("branch") or cfg["branch"] or "main").strip()
-    remote_url = str(version_data.get("remote_url") or "").strip()
-    m = re.search(r"github\.com[:/]([^/]+/[^/.]+?)(?:\.git)?/?$", remote_url)
-    if m:
-        repo = m.group(1)
     return repo, branch, version_data
 
 

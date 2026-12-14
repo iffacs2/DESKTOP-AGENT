@@ -35,9 +35,9 @@ RED = "\033[38;2;255;51;102m"
 MUTED = "\033[38;2;100;116;139m"
 RESET = "\033[0m"
 
-DEFAULT_REPO_URL = "https://github.com/pujikhikmah1-collab/DESKTOP-AGENT.git"
-DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/pujikhikmah1-collab/DESKTOP-AGENT/main/manifest.json.gz"
-DEFAULT_REPO_SLUG = "pujikhikmah1-collab/DESKTOP-AGENT"
+DEFAULT_REPO_URL = "https://github.com/iffacs2/DESKTOP-AGENT.git"
+DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/iffacs2/DESKTOP-AGENT/main/manifest.json.gz"
+DEFAULT_REPO_SLUG = "iffacs2/DESKTOP-AGENT"
 VERSION_JSON_PATH = "/opt/floworkos/system/version.json"
 DEV_LOCK_PATHS = ("/opt/floworkos/flowork.dev", "/etc/flowork.dev")
 
@@ -230,7 +230,7 @@ def load_manifest(manifest_url=None, local_path=None, repo_url=DEFAULT_REPO_URL,
         fetch_url = manifest_url
         if not fetch_url:
             if head_sha:
-                fetch_url = f"https://raw.githubusercontent.com/pujikhikmah1-collab/DESKTOP-AGENT/{head_sha}/manifest.json.gz"
+                fetch_url = f"https://raw.githubusercontent.com/{DEFAULT_REPO_SLUG}/{head_sha}/manifest.json.gz"
             else:
                 fetch_url = DEFAULT_MANIFEST_URL
 
@@ -251,12 +251,10 @@ def load_manifest(manifest_url=None, local_path=None, repo_url=DEFAULT_REPO_URL,
 
         manifest = json.loads(payload)
 
-    # Pin raw_base_url and commit to head_sha if available
-    if head_sha and not local_path:
+    if head_sha:
         manifest["commit"] = head_sha
-        manifest["raw_base_url"] = f"https://raw.githubusercontent.com/pujikhikmah1-collab/DESKTOP-AGENT/{head_sha}"
-    elif "raw_base_url" not in manifest or not manifest["raw_base_url"]:
-        manifest["raw_base_url"] = "https://raw.githubusercontent.com/pujikhikmah1-collab/DESKTOP-AGENT/main"
+    ref = head_sha or "main"
+    manifest["raw_base_url"] = f"https://raw.githubusercontent.com/{DEFAULT_REPO_SLUG}/{ref}"
 
     validate_manifest_targets(manifest)
     return manifest
