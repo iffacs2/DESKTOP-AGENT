@@ -1,0 +1,39 @@
+#!/bin/bash
+export DISPLAY="${DISPLAY:-:0}"
+
+center_window() {
+    local wid="$1"
+    read -r sw sh < <(xdotool getdisplaygeometry 2>/dev/null)
+    eval "$(xdotool getwindowgeometry --shell "$wid" 2>/dev/null)"
+    local ww=$WIDTH wh=$HEIGHT
+    local x=$(( (sw - ww) / 2 ))
+    local y=$(( (sh - wh) / 2 ))
+    xdotool windowmove "$wid" "$x" "$y" 2>/dev/null
+}
+
+SESSION_SCRIPT="/opt/floworkos/bin/mrflow-session.sh"
+
+(
+    for i in {1..40}; do
+        wid=$(xdotool search --class "mrflow-agent" 2>/dev/null | tail -n1)
+        if [ -n "$wid" ]; then
+            center_window "$wid"
+            break
+        fi
+        sleep 0.05
+    done
+) &
+
+exec alacritty \
+  --class "mrflow-agent,mrflow-agent" \
+  --hold \
+  --option "window.startup_mode=\"Windowed\"" \
+  --option "window.dimensions.columns=120" \
+  --option "window.dimensions.lines=38" \
+  --option "window.opacity=1.0" \
+  --option "scrolling.history=100000" \
+  --option "scrolling.multiplier=3" \
+  --option "colors.transparent_background_colors=false" \
+  --option "colors.primary.background=\"#04070d\"" \
+  -T "MrFlow" \
+  -e "$SESSION_SCRIPT"

@@ -1,0 +1,13 @@
+[package]
+name = "flowork-search"
+version = "0.1.0"
+edition = "2024"
+authors = ["Flowork OS <floworkos@gmail.com>"]
+description = "Minimal Rust application search launcher for Flowork OS"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+slint = "=1.19.1"
+
+[build-dependencies]
+slint-build = "=1.19.1"
